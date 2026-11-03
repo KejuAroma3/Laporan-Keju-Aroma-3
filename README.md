@@ -418,3 +418,7 @@ jumlah pelanggan, repeat, dan baru per periode beserta total belanja tiap pelang
 - Menu berkategori "Topping" (mis. Topping Mayo, Topping Chili Oil, dibuat sebagai menu biasa dengan resep 1 sachet) otomatis ditawarkan di kartu "Topping dimsum" saat ada menu dimsum (kategori atau nama memuat "dimsum") di keranjang.
 - Tombol "Samakan N" mengisi jumlah topping sama dengan jumlah porsi dimsum; jumlahnya tetap bisa diubah dengan + dan −. Topping tetap tercatat sebagai penjualan sendiri berharga topping, dan stok sachet ikut terpotong lewat resepnya.
 - Tidak butuh SQL baru. Hapus mayo dan chili oil dari resep dimsum agar stok tidak terpotong dua kali.
+
+## Waste dan selisih opname di laporan
+- Laporan laba rugi memisahkan "Waste (rusak/hilang)" dari "Selisih opname". Waste tetap mengurangi laba. Selisih opname (koreksi stok ke hitungan fisik) tidak ikut laba kecuali kotak "Ikutkan selisih opname ke laba" dicentang (pilihan diingat di perangkat; bawaan mati).
+- Kartu "Kerugian stok" (tab Biaya) menampilkan keduanya terpisah. Tidak butuh SQL baru.

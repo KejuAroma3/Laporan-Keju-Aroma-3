@@ -33,6 +33,14 @@ export default function ReportsPage() {
   const [buys, setBuys] = useState<Purchase[]>([]);
   const [promos, setPromos] = useState<{ kind: string; total_cost: number }[]>([]);
   const [msg, setMsg] = useState<Msg>(null);
+  const [withOpname, setWithOpname] = useState(false); // ikutkan selisih opname ke laba (bawaan: tidak)
+  useEffect(() => {
+    try { setWithOpname(localStorage.getItem("laporan-opname") === "1"); } catch { /* abaikan */ }
+  }, []);
+  const toggleOpname = (v: boolean) => {
+    setWithOpname(v);
+    try { localStorage.setItem("laporan-opname", v ? "1" : "0"); } catch { /* abaikan */ }
+  };
 
   async function load() {
     const { start, end } = rangeIso(from, to);
@@ -79,9 +87,15 @@ export default function ReportsPage() {
   const purchases = moves
     .filter((x) => x.type === "purchase")
     .reduce((s, x) => s + x.qty * (x.unit_cost ?? 0), 0);
+  // Waste = bahan rusak/hilang (kerugian nyata). Selisih opname = koreksi stok fisik vs sistem
+  // (+ stok fisik lebih banyak, − kurang); ini koreksi data, jadi tidak otomatis masuk laba.
   const wasteLoss = -moves
-    .filter((x) => x.type !== "purchase")
+    .filter((x) => x.type === "waste")
     .reduce((s, x) => s + x.qty * (x.unit_cost ?? 0), 0);
+  const opnameNet = moves
+    .filter((x) => x.type === "adjustment")
+    .reduce((s, x) => s + x.qty * (x.unit_cost ?? 0), 0);
+  const opnameCount = moves.filter((x) => x.type === "adjustment").length;
   const promoCost = promos.reduce((s, x) => s + Number(x.total_cost), 0);
   const promoByKind = Object.entries(
     promos.reduce<Record<string, number>>((mp, r) => ({ ...mp, [r.kind]: (mp[r.kind] ?? 0) + Number(r.total_cost) }), {})
@@ -181,9 +195,17 @@ export default function ReportsPage() {
                 <Line label="Laba kotor" value={pnl.gross_profit} strong note={`margin ${pct(pnl.gross_profit, pnl.net_revenue)}`} />
                 <Line label="Biaya operasional" value={-pnl.opex} minus />
                 <Line label="Laba bersih" value={pnl.net_profit} strong note={`margin ${pct(pnl.net_profit, pnl.net_revenue)}`} />
-                <Line label="Waste dan selisih opname" value={-wasteLoss} minus />
+                <Line label="Waste (rusak/hilang)" value={-wasteLoss} minus />
                 <Line label="Biaya promosi (voucher, sampel, dll.)" value={-promoCost} minus />
-                <Line label="Laba bersih setelah waste dan promosi" value={pnl.net_profit - wasteLoss - promoCost} strong />
+                {withOpname && <Line label="Selisih opname (+ lebih, − kurang)" value={opnameNet} minus />}
+                <Line label="Laba bersih setelah waste dan promosi" value={pnl.net_profit - wasteLoss - promoCost + (withOpname ? opnameNet : 0)} strong />
+                <label className="mt-2 flex items-start gap-2 rounded-lg bg-stone-50 p-2.5 text-xs text-stone-600">
+                  <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0" checked={withOpname} onChange={(e) => toggleOpname(e.target.checked)} />
+                  <span>
+                    Ikutkan selisih opname ke laba ({opnameCount} koreksi, {opnameNet >= 0 ? "+" : "−"}{rupiah(Math.abs(opnameNet))}). Biarkan mati selama masa uji coba:
+                    opname di sini hanya menyamakan stok dengan hitungan fisik, bukan untung atau rugi usaha.
+                  </span>
+                </label>
               </Card>
               <Card>
                 <h2 className="mb-2 font-semibold">Arus kas sederhana</h2>
@@ -233,8 +255,12 @@ export default function ReportsPage() {
           </Card>
           <Card>
             <h2 className="mb-2 font-semibold">Kerugian stok</h2>
-            <Line label="Waste dan selisih opname" value={-wasteLoss} minus />
-            <p className="mt-2 text-xs text-stone-500">Bahan yang hilang, rusak, atau tumpah, dinilai dengan harga rata-rata bahan saat itu.</p>
+            <Line label="Waste (rusak/hilang)" value={-wasteLoss} minus />
+            <Line label={`Selisih opname (${opnameNet >= 0 ? "stok fisik lebih banyak" : "stok fisik kurang"})`} value={opnameNet} minus />
+            <p className="mt-2 text-xs text-stone-500">
+              Waste = bahan rusak, hilang, atau tumpah. Selisih opname = koreksi stok sistem ke hitungan fisik, tidak dihitung sebagai laba kecuali dicentang di
+              Laba rugi. Keduanya dinilai dengan harga rata-rata bahan saat itu.
+            </p>
           </Card>
           <Card>
             <h2 className="mb-2 font-semibold">Biaya promosi</h2>
