@@ -196,7 +196,7 @@ function SupplyList({ rows, usedIn, showValue }: { rows: StockRow[]; usedIn: Rec
             <Link href="/recipes" className={`${btnCls} text-center`}>Atur resep</Link>
           </div>
           <p className="mt-3 text-xs text-stone-500">
-            Stok berkurang otomatis dari resep (saat produksi atau saat terjual). Yang tidak masuk resep, misalnya
+            Stok berkurang otomatis dari resep (saat produksi atau saat terjual), kecuali Mode stok bahan diatur manual. Yang tidak masuk resep, misalnya
             sarung tangan, dikurangi lewat tab Pakai.
           </p>
         </>

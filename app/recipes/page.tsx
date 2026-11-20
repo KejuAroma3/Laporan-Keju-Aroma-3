@@ -82,7 +82,7 @@ export default function RecipesPage() {
 
   return (
     <div>
-      <PageTitle sub="Bahan yang dipakai tiap menu. Resep menentukan pemotongan stok bahan dan HPP.">
+      <PageTitle sub="Bahan yang dipakai tiap menu. Resep menentukan HPP, dan pemotongan stok bahan bila Mode stok bahan otomatis.">
         Resep
       </PageTitle>
       <Notice msg={msg} />

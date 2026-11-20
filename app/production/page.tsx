@@ -1,5 +1,6 @@
 "use client";
 
+import { useAutoDeduct } from "@/lib/stockmode";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { fmt, rupiah } from "@/lib/format";
@@ -242,6 +243,7 @@ function ProduceForm({ rows, entries, onDone }: { rows: ProductStockRow[]; entri
   const [qty, setQty] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const autoDeduct = useAutoDeduct();
   const [hasRecipe, setHasRecipe] = useState<boolean | null>(null); // resep produksi (bukan bahan per penjualan) menu terpilih
   const [unitCost, setUnitCost] = useState("");
   const sel = rows.find((r) => r.id === menu);
@@ -299,7 +301,7 @@ function ProduceForm({ rows, entries, onDone }: { rows: ProductStockRow[]; entri
       text:
         hasRecipe === false
           ? `Produksi tercatat. Stok "${selLabel}" bertambah dengan HPP ${rupiah(Number(unitCost))} per ${sel?.stock_unit ?? "pcs"} (tanpa resep, tidak ada bahan terpotong).`
-          : `Produksi tercatat. Stok "${selLabel}" bertambah, bahan sesuai resep otomatis terpotong.`,
+          : `Produksi tercatat. Stok "${selLabel}" bertambah${autoDeduct === false ? " (mode stok manual, stok bahan tidak dipotong dari resep)" : ", bahan sesuai resep otomatis terpotong"}.`,
     });
   }
 

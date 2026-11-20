@@ -165,7 +165,7 @@ export function WasteForm({ rows, onDone }: { rows: StockRow[]; onDone: Done }) 
   return (
     <Card className="space-y-4">
       <p className="text-sm text-stone-500">
-        Untuk bahan yang keluar di luar penjualan. Pemakaian dari penjualan otomatis terpotong sesuai resep.
+        Untuk bahan yang keluar di luar penjualan. Pemakaian dari penjualan terpotong otomatis sesuai resep, kecuali Mode stok bahan di Lainnya diatur manual.
       </p>
       <div>
         <Label>Bahan</Label>
