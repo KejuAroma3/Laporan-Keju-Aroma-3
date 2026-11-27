@@ -427,3 +427,6 @@ jumlah pelanggan, repeat, dan baru per periode beserta total belanja tiap pelang
 - Lainnya › Mode stok bahan. **Manual**: resep tidak lagi memotong stok bahan saat produksi atau penjualan; stok hanya berubah lewat Belanja, Pakai, Waste, dan Opname. HPP tetap dihitung dari resep sebagai pembanding. **Otomatis** = cara lama.
 - Kemasan per transaksi dan bahan Pesanan Khusus tetap memotong stok di kedua mode. Stok produk (produksi/penjualan) tidak terpengaruh.
 - Perubahan berlaku untuk pencatatan berikutnya; setelah pindah ke Manual lakukan satu kali Opname. Butuh `supabase/31-mode-stok-bahan.sql` (jangan jalankan ulang 9, 14, 15, 17, 18, 20, 30 sesudahnya).
+
+## Beranda: kategori yang disembunyikan
+- Blok stok di Beranda tidak menampilkan kategori "Bahan baku ..." (mis. Bahan Baku Utama) dan "Bahan Jadi". Stoknya tetap ada di Stok bahan.

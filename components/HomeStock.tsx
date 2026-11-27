@@ -11,13 +11,14 @@ import type { ProductGroup, ProductStockRow, StockRow } from "@/lib/types";
 import { Card, Empty, ScrollList } from "@/components/ui";
 
 // Blok stok: "produksi" plus satu blok per kategori barang (mis. Bahan Jadi, Bahan kemasan, Bahan Pelengkap).
-// Kunci blok kategori = "kat:<nama>". Bawaan: kategori selain Bahan baku tampil, Bahan baku disembunyikan.
+// Kunci blok kategori = "kat:<nama>". Kategori Bahan baku (mis. Bahan Baku Utama) dan Bahan Jadi tidak ditampilkan di Beranda.
 type Prefs = { sections: Record<string, boolean>; onlyLow: boolean };
 
 const DEFAULTS: Prefs = { sections: { produksi: true }, onlyLow: false };
 const KEY = "beranda-stok-tampilan-2";
 const NO_CAT = "Tanpa kategori";
 const catKey = (c: string) => `kat:${c}`;
+const HIDDEN_CAT = /^bahan\s+(baku|jadi)\b/i;
 
 type Item = { key: string; name: string; value: string; unit: string; low: boolean; none?: boolean };
 
@@ -81,7 +82,11 @@ export default function HomeStock({ isOwner }: { isOwner: boolean }) {
     // staf tidak melihat bahan baku (kategori kosong atau "Bahan baku")
     const visibleIngs = ings.filter((r) => isOwner || isSupplyCategory(r.category));
     const byCat = new Map<string, Item[]>();
-    for (const [c, rows] of groupByCategory(visibleIngs, (r) => r.category)) byCat.set(c, rows.map(toItem).sort(sortLow));
+    // kategori "Bahan baku ..." (mis. Bahan Baku Utama) dan "Bahan Jadi" tidak ditampilkan di Beranda
+    for (const [c, rows] of groupByCategory(visibleIngs, (r) => r.category)) {
+      if (HIDDEN_CAT.test(c.trim())) continue;
+      byCat.set(c, rows.map(toItem).sort(sortLow));
+    }
     return { production: production.sort(sortLow), byCat };
   }, [prod, groups, ings, isOwner]);
 
