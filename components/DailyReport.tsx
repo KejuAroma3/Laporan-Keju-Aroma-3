@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DEFAULT_REPORT_OPTS, buildDailyReport, loadReportOpts, saveReportOpts, type ReportOpts, type StockMode } from "@/lib/dailyreport";
+import { DEFAULT_REPORT_OPTS, buildDailyReport, fetchStockCatalog, loadReportOpts, saveReportOpts, type ReportOpts, type StockCatalog, type StockMode } from "@/lib/dailyreport";
 import { todayJkt } from "@/lib/format";
 import { Card, Label, btnCls, btnGhostCls, inputCls } from "@/components/ui";
 
@@ -27,6 +27,8 @@ export default function DailyReport() {
   const [opts, setOpts] = useState<ReportOpts>(DEFAULT_REPORT_OPTS);
   const [optsReady, setOptsReady] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [catalog, setCatalog] = useState<StockCatalog | null>(null);
+  useEffect(() => { if (editing && !catalog) fetchStockCatalog().then(setCatalog).catch(() => setCatalog({ produk: [], kemasan: [], bahan: [] })); }, [editing, catalog]);
 
   useEffect(() => {
     setOpts(loadReportOpts());
@@ -56,19 +58,57 @@ export default function DailyReport() {
     setOpts(next);
     saveReportOpts(next);
   }
-  const modeBtns = (k: "stokProdukMode" | "stokKemasanMode" | "stokBahanMode", on: boolean) => (
-    <div className="ml-7 mt-1 grid grid-cols-2 gap-2">
-      {(["menipis", "semua"] as StockMode[]).map((m) => (
-        <button
-          key={m}
-          type="button"
-          disabled={!on}
-          onClick={() => setOpt(k, m)}
-          className={`h-9 rounded-lg border text-xs font-semibold disabled:opacity-40 ${opts[k] === m ? "border-brand-700 bg-brand-700 text-brand-fg" : "border-stone-300 bg-white text-stone-700"}`}
-        >
-          {m === "menipis" ? "Menipis saja" : "Semua stok"}
-        </button>
-      ))}
+  const MODE_LABEL: Record<StockMode, string> = { menipis: "Menipis saja", semua: "Semua", pilih: "Pilih sendiri" };
+  const stockPicker = (
+    on: boolean,
+    mk: "stokProdukMode" | "stokKemasanMode" | "stokBahanMode",
+    ik: "stokProdukIds" | "stokKemasanIds" | "stokBahanIds",
+    items: { id: string; name: string; low: boolean }[]
+  ) => (
+    <div className="ml-7 mt-1 space-y-2">
+      <div className="grid grid-cols-3 gap-2">
+        {(["menipis", "semua", "pilih"] as StockMode[]).map((m) => (
+          <button
+            key={m}
+            type="button"
+            disabled={!on}
+            onClick={() => setOpt(mk, m)}
+            className={`h-9 rounded-lg border px-1 text-xs font-semibold disabled:opacity-40 ${opts[mk] === m ? "border-brand-700 bg-brand-700 text-brand-fg" : "border-stone-300 bg-white text-stone-700"}`}
+          >
+            {MODE_LABEL[m]}
+          </button>
+        ))}
+      </div>
+      {on && opts[mk] === "pilih" && (
+        <div className="rounded-lg border border-stone-200 p-2">
+          <div className="mb-1 flex items-center justify-between gap-2 text-xs">
+            <span className="text-stone-500">{opts[ik].filter((id) => items.some((x) => x.id === id)).length} dari {items.length} dipilih</span>
+            <span className="flex gap-3">
+              <button type="button" className="font-medium text-brand-800 underline" onClick={() => setOpt(ik, items.map((x) => x.id))}>Pilih semua</button>
+              <button type="button" className="font-medium text-brand-800 underline" onClick={() => setOpt(ik, [])}>Kosongkan</button>
+            </span>
+          </div>
+          {!catalog ? (
+            <p className="py-2 text-xs text-stone-500">Memuat daftar…</p>
+          ) : items.length === 0 ? (
+            <p className="py-2 text-xs text-stone-500">Belum ada barang.</p>
+          ) : (
+            <div className="max-h-52 space-y-1.5 overflow-y-auto pr-1">
+              {items.map((x) => (
+                <label key={x.id} className="flex items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 h-5 w-5 shrink-0"
+                    checked={opts[ik].includes(x.id)}
+                    onChange={(e) => setOpt(ik, e.target.checked ? [...opts[ik], x.id] : opts[ik].filter((id) => id !== x.id))}
+                  />
+                  <span className="min-w-0 break-words">{x.name}{x.low && <span className="ml-1 text-xs text-red-700">menipis</span>}</span>
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
   const check = (k: "ringkasan" | "platform" | "terlaris" | "stokProduk" | "stokKemasan" | "stokBahan", label: string, hint?: string) => (
@@ -148,9 +188,9 @@ export default function DailyReport() {
               ))}
             </div>
           </div>
-          <div>{check("stokProduk", "Stok produk jadi")}{modeBtns("stokProdukMode", opts.stokProduk)}</div>
-          <div>{check("stokKemasan", "Stok kemasan dan perlengkapan")}{modeBtns("stokKemasanMode", opts.stokKemasan)}</div>
-          <div>{check("stokBahan", "Stok bahan baku", "Kategori selain kemasan dan perlengkapan")}{modeBtns("stokBahanMode", opts.stokBahan)}</div>
+          <div>{check("stokProduk", "Stok produk jadi")}{stockPicker(opts.stokProduk, "stokProdukMode", "stokProdukIds", catalog?.produk ?? [])}</div>
+          <div>{check("stokKemasan", "Stok kemasan dan perlengkapan")}{stockPicker(opts.stokKemasan, "stokKemasanMode", "stokKemasanIds", catalog?.kemasan ?? [])}</div>
+          <div>{check("stokBahan", "Stok bahan baku", "Kategori selain kemasan dan perlengkapan")}{stockPicker(opts.stokBahan, "stokBahanMode", "stokBahanIds", catalog?.bahan ?? [])}</div>
           <p className="text-xs text-stone-500">Pilihan tersimpan di perangkat ini dan jadi bawaan setiap laporan. Teks yang sudah Anda edit diganti saat pilihan berubah.</p>
         </div>
       )}
