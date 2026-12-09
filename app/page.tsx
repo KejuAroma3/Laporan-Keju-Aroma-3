@@ -24,6 +24,7 @@ import { Card, Notice, PageTitle, Stat, Tabs, type Msg } from "@/components/ui";
 import BestSellerList from "@/components/BestSellerList";
 import { CUSTOM_MENU_NAME } from "@/lib/customorder";
 import HomeStock from "@/components/HomeStock";
+import DailyReport from "@/components/DailyReport";
 
 const PERIOD_TABS: { id: Period; label: string }[] = [
   { id: "harian", label: "Harian" },
@@ -132,6 +133,8 @@ export default function Dashboard() {
           <Stat label="Biaya operasional bulan ini" value={rupiah(monthOpex)} />
         </div>
       )}
+
+      <DailyReport />
 
       <div className="mb-4 grid grid-cols-2 gap-3">
         <Link href="/sales/online-recap" className="flex h-14 items-center justify-center gap-2 rounded-xl bg-brand-700 font-semibold text-brand-fg active:bg-brand-800">

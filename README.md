@@ -430,3 +430,7 @@ jumlah pelanggan, repeat, dan baru per periode beserta total belanja tiap pelang
 
 ## Beranda: kategori yang disembunyikan
 - Blok stok di Beranda tidak menampilkan kategori "Bahan baku ..." (mis. Bahan Baku Utama) dan "Bahan Jadi". Stoknya tetap ada di Stok bahan.
+
+## Laporan harian ke WhatsApp
+- Beranda punya kartu "Laporan harian ke WhatsApp": teks laporan (penjualan, per platform, 5 terlaris, stok menipis; tanpa HPP dan laba) dibuat otomatis. Pilih tanggal, edit teks bila perlu, lalu "Kirim ke WhatsApp" (membuka WhatsApp, pilih grup, kirim) atau "Salin teks".
+- Jam pengingat (bawaan 21:20) bisa diubah di kartu itu; setelah jam tersebut kartu menyala sampai laporan dikirim. Jam dan status terkirim disimpan di perangkat ini. Pengiriman otomatis penuh belum ada (butuh layanan WhatsApp API/gateway). Tidak butuh SQL baru.
